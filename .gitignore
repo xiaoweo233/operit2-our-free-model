@@ -1,0 +1,15 @@
+# 构建产物
+dist/
+node_modules/
+
+# 编辑器 / 系统
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# 设备临时文件
+*.log
+*.pid
+# 发布产物
+release/
