@@ -2,7 +2,7 @@
 
 Operit2 插件，用来在本机跑 [magpie-our-free-model](https://github.com/mu-zi-lee/magpie-our-free-model) 网关。
 
-入口是侧边栏「ofm本地管理台」。打开后直接用网关自带的网页管理台，模型清单、用量统计、服务设置都在里面改。
+入口是侧边栏「ofm本地管理台」需要手动打开才会运行，模型清单、用量统计、服务设置都在里面改。
 
 ## 功能
 
