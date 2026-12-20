@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "toolpkg_id": "com.operit.our_free_model",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "api_version": "2.0.1",
   "author": "@xiaoweo233",
   "main": "dist/main.js",
@@ -11,9 +11,9 @@
     "default": "ofm本地管理台"
   },
   "description": {
-    "zh": "用一个本地网关接入免费模型，也可以使用自己的账号或 API Key。在 Operit2 侧边栏承载 magpie-our-free-model 本地网关：服务启停与网页控制台。不注册任何模型可调用工具。",
-    "en": "Use one local gateway to reach free models, or plug in your own account or API key. Hosts the magpie-our-free-model local gateway in the Operit2 sidebar: lifecycle and the web console. Registers no model-callable tools.",
-    "default": "Use one local gateway to reach free models, or plug in your own account or API key. Hosts the magpie-our-free-model local gateway in the Operit2 sidebar. Registers no model-callable tools."
+    "zh": "用一个本地网关接入免费模型，也可以使用自己的账号或 API Key。在 Operit2 侧边栏承载 magpie-our-free-model 本地网关：打开侧边栏时按需启动网关，并提供网页控制台。不注册任何模型可调用工具。",
+    "en": "Use one local gateway to reach free models, or plug in your own account or API key. Hosts the magpie-our-free-model local gateway in the Operit2 sidebar: the gateway starts on demand when you open the sidebar, with the web console included. Registers no model-callable tools.",
+    "default": "Use one local gateway to reach free models, or plug in your own account or API key. Hosts the magpie-our-free-model local gateway in the Operit2 sidebar: the gateway starts on demand when you open the sidebar, with the web console included. Registers no model-callable tools."
   },
   "logo": "package_logo",
   "resources": [

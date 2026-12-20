@@ -150,6 +150,14 @@ export default function Screen(ctx: any): any {
         return { action: "cancel" };
     }
 
+    /** 是否是管理台页面本身的地址（不含 /api/ 等接口路径）。 */
+    function isGatewayPageUrl(rawUrl: string): boolean {
+        if (!isGatewayUrl(rawUrl))
+            return false;
+        const path = /^https?:\/\/[^/]+(\/[^?#]*)?/i.exec(rawUrl)?.[1] ?? "/";
+        return !path.startsWith("/api/");
+    }
+
     /** 页面加载完成后只修正两处展示问题，不涉及任何密钥或登录逻辑：
      *  1) navigator.onLine：内嵌 WebView 常把它误报为 false，而网关自带控制台的启动闸门要求
      *     `navigator.onLine !== false`，误报会一直卡在“正在连接本地服务…”。
@@ -239,10 +247,16 @@ export default function Screen(ctx: any): any {
     return UI.Column({ fillMaxSize: true, spacing: 0 }, [
         topNotice,
         UI.Row(
-            { fillMaxWidth: true, padding: { horizontal: 12, vertical: 6 }, spacing: 8, verticalAlignment: "center" },
+            { fillMaxWidth: true, padding: { horizontal: 12, vertical: 4 }, spacing: 8, verticalAlignment: "center" },
             [
-                UI.Button({ text: "复制密钥", onClick: () => void copyKey() }),
-                UI.Text({ text: `首次使用请复制密钥，在登录页粘贴登录；令牌文件：${settingsPath()}`, style: "labelSmall", color: cMuted, weight: 1 }),
+                UI.Button({
+                    text: "复制密钥",
+                    onClick: () => void copyKey(),
+                    // 默认按钮有较大的最小尺寸，会把顶部这一行撑得很高；compact 使用紧凑的点击区域。
+                    compact: true,
+                    contentPadding: { horizontal: 12, vertical: 0 },
+                }),
+                UI.Text({ text: `首次使用：复制密钥，在下方登录页粘贴（令牌文件：${settingsPath()}）`, style: "labelSmall", color: cMuted, weight: 1, maxLines: 2 }),
             ].filter((node) => node !== null && node !== undefined)
         ),
         UI.WebView({
@@ -263,11 +277,17 @@ export default function Screen(ctx: any): any {
             onShouldOverrideUrlLoading: (request: any) => decideNavigation(request),
             onPageFinished: (event: any) => afterPageLoaded(event),
             onReceivedError: (event: any) => {
+                // 只关心管理台页面本身加载失败；页面内脚本、图片等子资源失败不提示。
+                if (event?.isMainFrame === false)
+                    return;
                 setWebStatus(`页面加载失败：${S(event?.description) || "未知错误"}`);
             },
             onReceivedHttpError: (event: any) => {
                 const code = Number(event?.statusCode ?? 0);
-                if (code >= 400 && event?.isMainFrame !== false)
+                // 只关心管理台页面本身返回的错误。登录页打开时会先查询一次管理接口，服务端对
+                // 尚未登录的请求按设计返回 401，由登录页自己处理，不是页面加载失败。
+                // isMainFrame 是可选字段，可能不带，所以以出错的地址为准。
+                if (code >= 400 && isGatewayPageUrl(String(event?.url ?? "")))
                     setWebStatus(`页面返回 HTTP ${code}：${S(event?.reasonPhrase) || "请求失败"}`);
             },
         }),
