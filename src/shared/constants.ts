@@ -15,10 +15,7 @@ export const UI_ROUTE = `toolpkg:${TOOLPKG_ID}:ui:our_free_model_console`;
 export const NAV_ORDER = 118;
 
 /** 侧边栏显示名。 */
-export const SIDEBAR_TITLE = "Operit2-our_free_model 本地管理台";
-
-/** 子包 ID，工具在宿主里注册为 `<子包ID>:<工具名>`。 */
-export const SUBPACKAGE_ID = "ofm_control";
+export const SIDEBAR_TITLE = "ofm本地管理台";
 
 /** our-free-model 网关只监听回环地址。 */
 export const LOOPBACK_HOST = "127.0.0.1";

@@ -2,25 +2,24 @@
 
 在 [Operit2](https://github.com/AAswordman/Operit) 侧边栏里承载 **magpie-our-free-model** 本地网关的 ToolPkg。
 
-它把网关的日常操作收进一个侧边栏页面：启停服务、准备运行时、刷新模型清单、看用量、改设置、打开网页管理台。同时提供一个工具子包，让 AI 也能直接调这些能力。
+它把网关的日常操作收进一个侧边栏页面：启停服务、准备运行时、打开网页管理台。网页管理台由网关自带，模型清单、用量统计、服务设置等都在管理台里完成。
+
+本包**不注册任何模型可调用工具**，所有操作只能由用户在界面上触发。
 
 ## 功能
 
 | 能力 | 说明 |
 |---|---|
-| 服务控制 | 启动 / 停止 / 重启，只操作本包拉起的进程（进程标记校验，不会误杀别人） |
+| 服务控制 | 启动 / 重启，只操作本包拉起的进程（进程标记校验，不会误杀别人） |
 | 运行时 | 探测 Node，必要时自动下载 Node 22+ 与网关代码；幂等 |
-| 模型清单 | 读取、搜索、刷新；可选主动探测可用性 |
-| 用量统计 | 总 Token、回合、请求、失败数、7 日趋势、Top 模型 |
-| 服务设置 | 启用推理、启动探测、刷新间隔、默认输出上限 |
-| API Key | 查看 / 轮换，默认打码显示 |
-| 网页管理台 | 内嵌 WebView 自动注入登录态，或跳系统浏览器 |
-
-所有操作都会返回分步日志（含相对耗时），界面上可直接展开查看。
+| 网页管理台 | 内嵌 WebView 显示网关自带控制台；或跳系统浏览器 |
+| 手动登录 | 首次使用点侧边栏「复制密钥」把 API Key 写入剪贴板，再到网关自带登录页粘贴登录；密钥不进入任何页面脚本，插件不代填、不自动登录，模型也没有可调用的工具 |
+| 导航限制 | WebView 只允许访问 `http://127.0.0.1:<port>`；其他 http(s) 链接交给系统浏览器，`intent:` / `file:` 等一律拦截 |
+| API Key | 明文只会在用户点击「复制密钥」时写入剪贴板；界面与日志均不显示明文 |
 
 ## 安装
 
-从 [Releases](../../releases) 下载 `.toolpkg`，在 Operit 里导入即可。
+从 [Releases](https://github.com/xiaoweo233/operit2-our-free-model/releases) 下载 `.toolpkg`，在 Operit 里导入即可。
 
 也可以直接把 `release/` 里的文件拖进 Operit 的包导入入口。
 
@@ -52,9 +51,7 @@ src/
     oplog.ts              # 操作日志（分步 + 相对耗时）
     format.ts             # 展示层格式化
     runtime.ts            # 运行时探测、安装、启停、健康检查
-    ofm.ts                # 网关管理接口封装
-  packages/
-    ofm_control.ts        # 工具子包（METADATA + 15 个工具）
+    ofm.ts                # 网关管理接口封装（设置、模型、用量、复制密钥）
   ui/
     console/index.ui.ts   # 侧边栏页面（Compose DSL）
 scripts/
@@ -73,14 +70,6 @@ scripts/
 | `/root/operit_our_free_model/node` | 仅当系统 Node 版本不足时才下载 |
 
 网关默认监听 `127.0.0.1:18900`，只走回环地址。端口冲突时会自动另选并写回 `settings.json`。
-
-## 工具列表
-
-`ofm_control` 子包注册为 `ofm_control:<工具名>`：
-
-`get_status`、`install_runtime`、`start_service`、`stop_service`、`restart_service`、
-`get_summary`、`list_models`、`get_usage`、`update_settings`、`get_api_key`、
-`rotate_api_key`、`refresh_models`、`test_model`、`open_console`、`usage_advice`
 
 ## 上游
 

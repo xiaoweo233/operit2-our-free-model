@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
   "toolpkg_id": "com.operit.our_free_model",
-  "version": "0.2.3",
+  "version": "0.2.5",
   "api_version": "2.0.1",
   "author": "@xiaoweo233",
   "main": "dist/main.js",
   "display_name": {
-    "zh": "Operit2-our_free_model 本地管理台",
-    "en": "Operit2-our_free_model Console",
-    "default": "Operit2-our_free_model Console"
+    "zh": "ofm本地管理台",
+    "en": "ofm本地管理台",
+    "default": "ofm本地管理台"
   },
   "description": {
-    "zh": "用一个本地网关接入免费模型，也可以使用自己的账号或 API Key。在 Operit2 侧边栏承载 magpie-our-free-model 本地网关：服务启停、模型清单、用量统计、服务设置与网页控制台。",
-    "en": "Use one local gateway to reach free models, or plug in your own account or API key. Hosts the magpie-our-free-model local gateway in the Operit2 sidebar: lifecycle, model list, usage, settings and the web console.",
-    "default": "Use one local gateway to reach free models, or plug in your own account or API key. Hosts the magpie-our-free-model local gateway in the Operit2 sidebar."
+    "zh": "用一个本地网关接入免费模型，也可以使用自己的账号或 API Key。在 Operit2 侧边栏承载 magpie-our-free-model 本地网关：服务启停与网页控制台。不注册任何模型可调用工具。",
+    "en": "Use one local gateway to reach free models, or plug in your own account or API key. Hosts the magpie-our-free-model local gateway in the Operit2 sidebar: lifecycle and the web console. Registers no model-callable tools.",
+    "default": "Use one local gateway to reach free models, or plug in your own account or API key. Hosts the magpie-our-free-model local gateway in the Operit2 sidebar. Registers no model-callable tools."
   },
   "logo": "package_logo",
   "resources": [
@@ -21,21 +21,6 @@
       "key": "package_logo",
       "path": "resources/logo.svg",
       "mime": "image/svg+xml"
-    }
-  ],
-  "subpackages": [
-    {
-      "id": "ofm_control",
-      "entry": "dist/packages/ofm_control.js",
-      "enabled_by_default": true,
-      "display_name": {
-        "zh": "Operit2-our_free_model 控制",
-        "en": "Operit2-our_free_model Control"
-      },
-      "description": {
-        "zh": "查询状态、准备运行时、启停服务，并读写模型清单、用量、设置与 API Key。",
-        "en": "Inspect status, prepare the runtime, control the service, and read models, usage, settings and the API key."
-      }
     }
   ]
 }

@@ -22,7 +22,35 @@ export interface HttpResult {
     status: number;
     text: string;
     json: any;
+    /** 响应头（键统一小写）；宿主未返回时为空对象。 */
+    headers: Record<string, string>;
     error?: string;
+}
+
+/** 宿主不同版本对响应头的命名不一致，统一整理成小写键的单层对象。 */
+function headersOf(resp: any): Record<string, string> {
+    const candidates = [resp?.headers, resp?.responseHeaders, resp?.response?.headers];
+    const out: Record<string, string> = {};
+    for (const source of candidates) {
+        if (!source || typeof source !== "object")
+            continue;
+        try {
+            for (const [key, value] of Object.entries(source)) {
+                const name = key.toLowerCase();
+                const text = Array.isArray(value) ? value.join(", ") : String(value ?? "");
+                if (text)
+                    out[name] = out[name] ? `${out[name]}, ${text}` : text;
+            }
+        }
+        catch {
+            /* 忽略不可枚举的桥接对象 */
+        }
+    }
+    return out;
+}
+
+function emptyResult(error: string): HttpResult {
+    return { ok: false, status: 0, text: "", json: null, headers: {}, error };
 }
 
 function statusOf(resp: any): number {
@@ -83,7 +111,7 @@ export async function httpRequest(options: HttpOptions): Promise<HttpResult> {
     const method = options.method ?? "GET";
     const timeout = options.timeoutMs ?? 15000;
     if (!net) {
-        return { ok: false, status: 0, text: "", json: null, error: "宿主未提供 Tools.Net" };
+        return emptyResult("宿主未提供 Tools.Net");
     }
     try {
         let resp: any;
@@ -123,24 +151,19 @@ export async function httpRequest(options: HttpOptions): Promise<HttpResult> {
             resp = await net.httpPost(options.url, options.body ?? "");
         }
         else {
-            return { ok: false, status: 0, text: "", json: null, error: "宿主 Net 缺少可用方法" };
+            return emptyResult("宿主 Net 缺少可用方法");
         }
         const status = statusOf(resp);
         const text = textOf(resp);
         const json = parseJson(text);
+        const headers = headersOf(resp);
         if (status === 0) {
             const message = resp?.error ?? resp?.message ?? "网络请求未返回状态码";
-            return { ok: false, status: 0, text, json, error: String(message) };
+            return { ok: false, status: 0, text, json, headers, error: String(message) };
         }
-        return { ok: status >= 200 && status < 400, status, text, json, error: undefined };
+        return { ok: status >= 200 && status < 400, status, text, json, headers, error: undefined };
     }
     catch (error) {
-        return {
-            ok: false,
-            status: 0,
-            text: "",
-            json: null,
-            error: error instanceof Error ? error.message : String(error),
-        };
+        return emptyResult(error instanceof Error ? error.message : String(error));
     }
 }

@@ -108,6 +108,10 @@ export async function fetchStats(): Promise<ApiResult> {
     return api("/api/management/stats", { timeoutMs: 20000 });
 }
 
+/**
+ * 读取本机 API Key 明文，仅供侧边栏用户点击「复制密钥」时写入系统剪贴板。
+ * 不是模型可调用的工具，也不会注入任何页面脚本。
+ */
 export async function fetchKey(): Promise<{ ok: boolean; key?: string; error?: string }> {
     const result = await api("/api/management/key", { timeoutMs: 8000 });
     if (result.ok && typeof result.data?.key === "string")
@@ -118,11 +122,31 @@ export async function fetchKey(): Promise<{ ok: boolean; key?: string; error?: s
     return { ok: false, error: result.error ?? "未找到 API Key" };
 }
 
-export async function rotateKey(): Promise<{ ok: boolean; key?: string; error?: string }> {
+/** 仅在用户点击侧边栏「复制密钥」时调用。 */
+export async function copyKeyToClipboard(): Promise<{ ok: boolean; error?: string }> {
+    const result = await fetchKey();
+    if (!result.ok || !result.key)
+        return { ok: false, error: result.error ?? "未找到 API Key" };
+    const system = (typeof Tools !== "undefined" ? (Tools as any).System : undefined);
+    if (!system?.setClipboardText)
+        return { ok: false, error: "宿主不支持写入剪贴板" };
+    try {
+        await system.setClipboardText(String(result.key));
+        return { ok: true };
+    }
+    catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    }
+}
+
+/**
+ * 轮换 API Key。新密钥只在网关设置页/连接页查看，插件不读取、不回传明文。
+ */
+export async function rotateKey(): Promise<{ ok: boolean; error?: string }> {
     const result = await api("/api/management/key/rotate", { method: "POST", body: { confirm: true }, timeoutMs: 15000 });
     cache = null;
-    if (result.ok && typeof result.data?.key === "string")
-        return { ok: true, key: result.data.key };
+    if (result.ok)
+        return { ok: true };
     return { ok: false, error: result.error ?? "轮换失败" };
 }
 
