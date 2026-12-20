@@ -1,6 +1,6 @@
 {
   "name": "operit2-our-free-model",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "private": true,
   "description": "Operit2 ToolPkg that hosts the magpie-our-free-model local gateway in the sidebar.",
   "license": "MIT",

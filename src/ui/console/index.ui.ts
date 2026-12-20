@@ -8,10 +8,14 @@
  * - 登录完全手动：用户点侧边栏「复制密钥」把 API Key 写入剪贴板，再在网关自带登录页
  *   手动粘贴登录。密钥不进入任何页面脚本，插件也不代填、不自动登录。
  *   本包没有模型可调用的工具，复制密钥只能由用户点击触发。
+ * - 取令牌路径：网关登录页「手动获取与其他系统」里的默认位置和命令由上游写死为
+ *   ~/.our-free-model/settings.json，与本包数据目录不符；页面加载后只改写这两处展示，
+ *   顶部提示同时标出实际的 settings.json 路径。
  * - 导航限制：只允许 http://127.0.0.1:<port> 的顶层导航；其他 http(s) 地址交给系统浏览器，
  *   intent:/file:/javascript: 等一律取消。
  */
 
+import { loginTokenCommand, settingsPath } from "../../shared/constants.js";
 import { copyKeyToClipboard } from "../../shared/ofm.js";
 import { createLog } from "../../shared/oplog.js";
 import { serviceState, startService } from "../../shared/runtime.js";
@@ -146,16 +150,27 @@ export default function Screen(ctx: any): any {
         return { action: "cancel" };
     }
 
-    /** 页面加载完成后只修正 navigator.onLine：内嵌 WebView 常把它误报为 false，
-     *  而网关自带控制台的启动闸门要求 `navigator.onLine !== false`，误报会一直卡在
-     *  “正在连接本地服务…”。这里不涉及任何密钥或登录逻辑。 */
+    /** 页面加载完成后只修正两处展示问题，不涉及任何密钥或登录逻辑：
+     *  1) navigator.onLine：内嵌 WebView 常把它误报为 false，而网关自带控制台的启动闸门要求
+     *     `navigator.onLine !== false`，误报会一直卡在“正在连接本地服务…”。
+     *  2) 登录页取令牌说明：上游把令牌文件写死为 ~/.our-free-model/settings.json，本包的数据目录
+     *     不同，这里把「默认位置」文字和取令牌命令改成实际的 settings.json 路径。 */
     async function afterPageLoaded(event: any): Promise<void> {
         if (!isGatewayUrl(String(event?.url ?? "")))
             return;
         if (!controller || typeof controller.evaluateJavascript !== "function")
             return;
+        // 命令里含单引号和反斜杠，用 JSON.stringify 生成 JS 字面量，避免手工转义出错。
+        const commandLiteral = JSON.stringify(String(loginTokenCommand()));
         const onlineFix = "var ofmFix=function(){try{Object.defineProperty(navigator,'onLine',{configurable:true,get:function(){return true}})}catch(e){}try{window.dispatchEvent(new Event('online'))}catch(e){}};"
-            + "ofmFix();setTimeout(ofmFix,400);setTimeout(ofmFix,1200);setTimeout(ofmFix,2500);";
+            + "var ofmLoginFix=function(){var t=document.getElementById('login-command');if(!t)return false;"
+            + "var p=t.closest('details');if(p){var c=p.querySelectorAll('code');"
+            + "if(c.length>0)c[0].textContent=" + JSON.stringify(settingsPath()) + ";}"
+            + "t.value=" + commandLiteral + ";return true;};"
+            + "ofmFix();ofmLoginFix();"
+            + "setTimeout(function(){ofmFix();ofmLoginFix();},400);"
+            + "setTimeout(function(){ofmFix();ofmLoginFix();},1200);"
+            + "setTimeout(function(){ofmFix();ofmLoginFix();},2500);";
         try {
             await controller.evaluateJavascript(onlineFix);
         }
@@ -227,7 +242,7 @@ export default function Screen(ctx: any): any {
             { fillMaxWidth: true, padding: { horizontal: 12, vertical: 6 }, spacing: 8, verticalAlignment: "center" },
             [
                 UI.Button({ text: "复制密钥", onClick: () => void copyKey() }),
-                UI.Text({ text: "首次使用请复制密钥，在登录页粘贴登录", style: "labelSmall", color: cMuted, weight: 1 }),
+                UI.Text({ text: `首次使用请复制密钥，在登录页粘贴登录；令牌文件：${settingsPath()}`, style: "labelSmall", color: cMuted, weight: 1 }),
             ].filter((node) => node !== null && node !== undefined)
         ),
         UI.WebView({

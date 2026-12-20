@@ -82,6 +82,15 @@ export function settingsPath(): string {
     return `${dataDir()}/settings.json`;
 }
 
+/**
+ * 登录页「手动获取与其他系统」里的取令牌命令（Linux 版）。
+ * 上游前端把它写死为 ~/.our-free-model/settings.json，与本包实际数据目录不符，
+ * 所以这里按本包的 settings.json 路径生成同形命令；不含密钥，只读取并输出 forwardKey。
+ */
+export function loginTokenCommand(): string {
+    return `node -e 'const fs = require("node:fs"); const key = JSON.parse(fs.readFileSync(process.argv[1], "utf8")).forwardKey; if (typeof key !== "string" || !key.trim()) throw new Error("missing login token"); process.stdout.write(key + "\\n");' ${settingsPath()}`;
+}
+
 export function baseUrl(port: number = DEFAULT_PORT): string {
     return `http://${LOOPBACK_HOST}:${port}`;
 }
